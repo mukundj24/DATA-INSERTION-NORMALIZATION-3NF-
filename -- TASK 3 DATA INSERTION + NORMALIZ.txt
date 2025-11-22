@@ -1,0 +1,74 @@
+-- TASK 3: DATA INSERTION + NORMALIZATION (3NF)
+
+-- 1. DROP OLD TABLES (IF THEY ALREADY EXIST)
+
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS orders_raw;
+
+-- 2. UNNORMALIZED TABLE  (Given Raw Table)
+
+CREATE TABLE orders_raw (
+    order_id INT,
+    customer_name VARCHAR(100),
+    customer_email VARCHAR(100),
+    product_name VARCHAR(100),
+    product_price DECIMAL(10,2)
+);
+
+INSERT INTO orders_raw VALUES
+(1001, 'John', 'john@example.com', 'Laptop', 55000),
+(1002, 'John', 'john@example.com', 'Headphones', 1999),
+(1003, 'Emma', 'emma@example.com', 'Smartphone', 25000),
+(1004, 'David', 'david@example.com', 'Laptop', 55000);
+
+-- 3. NORMALIZATION TO 3NF
+
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    customer_email VARCHAR(100)
+);
+
+CREATE TABLE products (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    product_price DECIMAL(10,2)
+);
+
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    customer_id INT,
+    product_id INT,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+-- 4. INSERTING NORMALIZED DATA
+
+-- INSERT CUSTOMERS
+INSERT INTO customers VALUES
+(1, 'John', 'john@example.com'),
+(2, 'Emma', 'emma@example.com'),
+(3, 'David', 'david@example.com');
+
+-- INSERT PRODUCTS
+INSERT INTO products VALUES
+(101, 'Laptop', 55000),
+(102, 'Smartphone', 25000),
+(103, 'Headphones', 1999);
+
+-- INSERT ORDERS
+INSERT INTO orders VALUES
+(1001, 1, 101),
+(1002, 1, 103),
+(1003, 2, 102),
+(1004, 3, 101);
+
+-- 5. CHECK FINAL OUTPUT
+
+SELECT * FROM customers;
+SELECT * FROM products;
+SELECT * FROM orders;
